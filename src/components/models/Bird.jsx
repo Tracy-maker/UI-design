@@ -12,7 +12,7 @@ export default function Bird({greeting,onGreet,reduced}){
  useEffect(()=>{const a=Object.values(actions).find(Boolean);if(a){a.play();return()=>a.stop()}},[actions]);
  useEffect(()=>{if(greeting)wave.current=1.6},[greeting]);
  useEffect(()=>{
-  const move=e=>{const r=gl.domElement.getBoundingClientRect();if(!r.width||!r.height)return;target.current={x:MathUtils.clamp((e.clientX-r.left)/r.width*2-1,-1,1),y:MathUtils.clamp(1-(e.clientY-r.top)/r.height*2,-1,1),until:performance.now()+2600}};
+  const move=e=>{const r=gl.domElement.getBoundingClientRect();if(!r.width||!r.height||e.target.closest?.("[data-scene-controls]"))return;target.current={x:MathUtils.clamp((e.clientX-r.left)/r.width*2-1,-1,1),y:MathUtils.clamp(1-(e.clientY-r.top)/r.height*2,-1,1),until:performance.now()+2600}};
   const down=e=>{start.current=null;if(e.target.closest?.("button,a,input,select,textarea,[data-scene-controls]"))return;const s=screen.current;if(s&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<s.r)start.current={x:e.clientX,y:e.clientY,id:e.pointerId}};
   const up=e=>{const p=start.current;start.current=null;if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12)onGreet()};
   const cancel=()=>{start.current=null};
@@ -22,8 +22,8 @@ export default function Bird({greeting,onGreet,reduced}){
  useFrame(({clock},delta)=>{
   const b=bird.current;if(!b)return;const dt=Math.min(delta,.05),t=clock.getElapsedTime(),w=viewport.width,h=viewport.height;
   const follow=performance.now()<target.current.until&&!reduced;
-  const x=follow?target.current.x*w*.32:Math.sin(t*.5)*w*.30;
-  const y=follow?target.current.y*h*.32:Math.sin(t*.8)*h*.09+h*.15;
+  const x=follow?target.current.x*w*.36:w*.30+Math.sin(t*.5)*w*.11;
+  const y=follow?target.current.y*h*.34:Math.sin(t*.8)*h*.09+h*.20;
   wave.current=Math.max(0,wave.current-dt);
   const bounce=wave.current>0&&!reduced?Math.sin(wave.current*Math.PI*3)*wave.current*.13:0;
   b.position.x=MathUtils.damp(b.position.x,reduced?w*.27:x,5,dt);b.position.y=MathUtils.damp(b.position.y,reduced?h*.2:y+bounce,5,dt);
