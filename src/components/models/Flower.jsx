@@ -1,10 +1,13 @@
 import React, { useRef, useEffect } from "react";
 import { useGLTF, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
+import {useFrame} from "@react-three/fiber";
 import scene from "../../assets/3d/blooming_hibiscus_time-lapse_animation.glb";
 
-const Flower = ({ currentAnimation, paused, replay, ...props }) => {
+const Flower = ({ currentAnimation, paused, replay, controls, ...props }) => {
   const group = useRef();
+  const pivot=useRef();
+  useFrame(()=>{if(pivot.current&&controls){pivot.current.rotation.y=controls.current.turn;pivot.current.rotation.x=controls.current.tilt}});
   const { nodes, materials, animations } = useGLTF(scene);
   const { actions } = useAnimations(animations, group);
 
@@ -30,7 +33,7 @@ const Flower = ({ currentAnimation, paused, replay, ...props }) => {
   },[actions,currentAnimation,paused,replay]);
 
   return (
-    <group
+    <group ref={pivot}><group
       ref={group}
       {...props}
       dispose={null}
@@ -139,7 +142,7 @@ const Flower = ({ currentAnimation, paused, replay, ...props }) => {
           </group>
         </group>
       </group>
-    </group>
+    </group></group>
   );
 };
 

@@ -7,37 +7,20 @@ Source: https://sketchfab.com/3d-models/ancient-greek-book-shop-25eab089b795408b
 Title: Ancient Greek book shop
 */
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { a } from "@react-spring/three";
+import {Box3,Vector3} from "three";
 import isShopScene from "../../assets/3d/ancient_greek_book_shop.glb";
 
 const Shop = ({ controls, ...props }) => {
   const isShopRef = useRef();
+  const geometryRef=useRef();
   const { nodes, materials } = useGLTF(isShopScene);
   const rotationSpeed = 0.24; 
-  const [isShopScale, setIsShopScale] = useState([0.5, 0.5, 0.5]);
-  const [isShopPosition, setIsShopPosition] = useState([0, -6.5, -43]);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setIsShopScale([0.7, 0.8, 0.6]);
-        setIsShopPosition([0, -20.5, -55]);
-      } else {
-        setIsShopScale([0.45, 0.6, 0.45]);
-        setIsShopPosition([0, -14.5, -43]);
-      }
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  // This function is called on each frame update
+  useEffect(()=>{const g=geometryRef.current;if(!g)return;g.updateWorldMatrix(true,true);const b=new Box3().setFromObject(g),center=b.getCenter(new Vector3()),size=b.getSize(new Vector3()),max=Math.max(size.x,size.y,size.z);if(Number.isFinite(max)&&max>0){const f=2.85/max;g.scale.setScalar(f);g.position.copy(center.multiplyScalar(-f))}},[nodes]);
+  // Centred outer pivot.
   useFrame((_,delta)=>{
     const model=isShopRef.current;if(!model)return;
     const c=controls.current;
@@ -45,11 +28,11 @@ const Shop = ({ controls, ...props }) => {
     if(c.auto&&!c.dragging)model.rotation.y+=rotationSpeed*Math.min(delta,.05);
     model.rotation.y+=c.turn;model.rotation.x=Math.max(-.45,Math.min(.45,model.rotation.x+c.tilt));
     c.turn=0;c.tilt=0;
-    model.position.set(isShopPosition[0]+c.x,isShopPosition[1]+c.y,isShopPosition[2]);
+    model.position.set(c.x,c.y,0);
   });
 
   return (
-    <a.group ref={isShopRef} {...props} position={isShopPosition} scale={isShopScale}>
+    <a.group ref={isShopRef} {...props}><group ref={geometryRef}>
       <group
         position={[14.738, 8.824, -14.96]}
         rotation={[-Math.PI / 2, 0, -1.484]}
@@ -104,7 +87,7 @@ const Shop = ({ controls, ...props }) => {
         rotation={[-Math.PI / 2, 0, 0]}
         scale={[-1, 1, 1]}
       />
-    </a.group>
+    </group></a.group>
   );
 };
 
