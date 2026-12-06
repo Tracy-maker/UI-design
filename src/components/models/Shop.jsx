@@ -8,15 +8,15 @@ Title: Ancient Greek book shop
 */
 
 import React, { useRef, useEffect, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { a } from "@react-spring/three";
 import isShopScene from "../../assets/3d/ancient_greek_book_shop.glb";
 
-const Shop = ({ ...props }) => {
+const Shop = ({ controls, ...props }) => {
   const isShopRef = useRef();
   const { nodes, materials } = useGLTF(isShopScene);
-  const rotationSpeed = 0.004; 
+  const rotationSpeed = 0.24; 
   const [isShopScale, setIsShopScale] = useState([0.5, 0.5, 0.5]);
   const [isShopPosition, setIsShopPosition] = useState([0, -6.5, -43]);
 
@@ -38,10 +38,14 @@ const Shop = ({ ...props }) => {
   }, []);
 
   // This function is called on each frame update
-  useFrame(() => {
-    if (isShopRef.current) {
-      isShopRef.current.rotation.y += rotationSpeed;
-    }
+  useFrame((_,delta)=>{
+    const model=isShopRef.current;if(!model)return;
+    const c=controls.current;
+    if(c.reset){model.rotation.set(0,0,0);c.reset=false}
+    if(c.auto&&!c.dragging)model.rotation.y+=rotationSpeed*Math.min(delta,.05);
+    model.rotation.y+=c.turn;model.rotation.x=Math.max(-.45,Math.min(.45,model.rotation.x+c.tilt));
+    c.turn=0;c.tilt=0;
+    model.position.set(isShopPosition[0]+c.x,isShopPosition[1]+c.y,isShopPosition[2]);
   });
 
   return (

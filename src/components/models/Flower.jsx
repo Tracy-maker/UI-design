@@ -3,7 +3,7 @@ import { useGLTF, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
 import scene from "../../assets/3d/blooming_hibiscus_time-lapse_animation.glb";
 
-const Flower = ({ currentAnimation, ...props }) => {
+const Flower = ({ currentAnimation, paused, replay, ...props }) => {
   const group = useRef();
   const { nodes, materials, animations } = useGLTF(scene);
   const { actions } = useAnimations(animations, group);
@@ -14,7 +14,7 @@ const Flower = ({ currentAnimation, ...props }) => {
       const action = actions[currentAnimation] || actions[actionNames[0]];
       if (action) {
         action.reset().fadeIn(0.5).play().setLoop(THREE.LoopRepeat, Infinity);
-        action.timeScale=0.2
+        action.timeScale=paused?0:0.2
         return () => {
           action.fadeOut(0.5);
         };
@@ -22,7 +22,12 @@ const Flower = ({ currentAnimation, ...props }) => {
         console.warn(`Animation "${currentAnimation}" not found.`);
       }
     }
-  }, [actions, currentAnimation, animations]);
+  }, [actions, currentAnimation, animations, replay]);
+
+  useEffect(()=>{
+    const action=actions[currentAnimation]||Object.values(actions).find(Boolean);
+    if(action)action.timeScale=paused?0:0.2;
+  },[actions,currentAnimation,paused,replay]);
 
   return (
     <group

@@ -43,3 +43,14 @@
 .hide-scrollbar::-webkit-scrollbar {
   display: none;  /* Safari and Chrome */
 }
+/* Refined interactions with the original blue gradient and 3D artwork. */
+.design-section{padding:clamp(45px,6vh,64px) clamp(18px,4vw,60px) clamp(50px,7vh,76px);gap:clamp(10px,2vw,26px)}
+.design-section p,.design-section .font-medium{line-height:1.55;text-shadow:0 1px 9px #21477e30}
+.design-section h1,.design-section h2{letter-spacing:-.025em;line-height:1.18}
+.bird-guide{position:fixed;right:20px;bottom:18px;z-index:30;max-width:calc(100vw - 32px);display:flex;flex-direction:column;align-items:flex-end;gap:9px;color:#263760}
+.bird-guide-toggle,.bird-guide-panel{background:#f8fbffed;border:1px solid #ffffffc0;box-shadow:0 8px 28px #183b7d30;backdrop-filter:blur(12px)}
+.bird-guide-toggle{border-radius:99px;padding:11px 16px;font-size:13px;display:flex;gap:8px;align-items:center}.bird-guide-toggle span{color:#915eff}
+.bird-guide-panel{width:min(320px,calc(100vw - 32px));border-radius:20px;padding:15px}.bird-guide-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em;color:#7052b7}.bird-guide-top button{font-size:22px;line-height:1}.bird-guide-panel p{font-size:13px;line-height:1.6;margin:9px 0 12px}.bird-guide-actions{display:flex;gap:7px;justify-content:space-between}.bird-guide-actions button,.shop-actions button{border-radius:10px;padding:7px 11px;background:#e8e6fd;color:#423c89;font-size:12px}.bird-guide-actions button:disabled{opacity:.4;cursor:default}
+.shop-interaction,.flower-interaction{height:100%;min-height:0;gap:8px}.shop-toolbar{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;color:white}.shop-toolbar>span{font-size:11px;letter-spacing:.1em}.shop-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.shop-actions button{background:#f8fbffdd;border:1px solid #ffffff80}.shop-actions button[aria-pressed=true]{background:#7353c5;color:white}.shop-stage,.flower-stage{width:100%;flex:1;min-height:160px;border:1px solid #ffffff55;border-radius:22px;background:#fff1;overflow:hidden}.shop-stage{cursor:grab;touch-action:none;overscroll-behavior:contain}.shop-stage:active{cursor:grabbing}.shop-stage canvas{touch-action:none}.shop-hint{font-size:12px;color:white;text-align:center}.shop-stage:focus-visible,.shop-actions button:focus-visible,.bird-guide button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:1023px){.design-section{padding-top:50px;padding-bottom:55px;gap:8px}.shop-interaction,.flower-interaction{height:auto;flex:1;min-height:0}.shop-stage,.flower-stage{min-height:110px;max-height:32vh}.bird-guide{right:12px;bottom:12px}.bird-guide-toggle{font-size:11px;padding:9px 12px}.shop-actions button{padding:6px 9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
