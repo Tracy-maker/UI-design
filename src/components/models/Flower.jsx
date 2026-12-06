@@ -16,10 +16,10 @@ const Flower = ({ currentAnimation, paused, replay, controls, ...props }) => {
       const actionNames = Object.keys(actions);
       const action = actions[currentAnimation] || actions[actionNames[0]];
       if (action) {
-        action.reset().fadeIn(0.5).play().setLoop(THREE.LoopRepeat, Infinity);
-        action.timeScale=paused?0:0.2
+        action.reset().setEffectiveWeight(1).setLoop(THREE.LoopRepeat, Infinity).play();
+        action.timeScale=paused?0:0.65
         return () => {
-          action.fadeOut(0.5);
+          action.stop();
         };
       } else {
         console.warn(`Animation "${currentAnimation}" not found.`);
