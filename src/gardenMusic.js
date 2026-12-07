@@ -1,12 +1,121 @@
 // Original, quiet piano-like garden music; no remote audio or autoplay.
-export function createGardenMusic(){
- let ctx,gain,timer,next=0,index=0;const voices=new Set();
- const chords=[[48,55,64,67],[45,52,60,64],[41,48,57,64],[43,50,59,62]];
- const melody=[76,null,74,72,null,67,69,null,72,null,76,74,null,72,67,null,69,null,72,76,null,74,72,null,71,null,74,67,null,69,72,null];
- function note(n,t,d,v){if(n===null)return;const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(gain);const fundamental=440*2**((n-69)/12);
- for(const [multiple,level] of [[1,1],[2,.12],[3,.035]]){const o=ctx.createOscillator(),h=ctx.createGain();o.type="sine";o.frequency.value=fundamental*multiple;h.gain.value=level;o.connect(h);h.connect(g);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();h.disconnect();if(multiple===1)g.disconnect()};o.start(t);o.stop(t+d+.04)}}
- function schedule(){if(!ctx||ctx.state!=="running")return;if(next<ctx.currentTime-.25)next=ctx.currentTime+.05;while(next<ctx.currentTime+.25){if(index%8===0)chords[Math.floor(index/8)%4].forEach((n,i)=>note(n,next+i*.12,4.5,.028));if(index%8===4)note(chords[Math.floor(index/8)%4][1],next,2.4,.022);note(melody[index%32],next,1.9,.048);index++;next+=.72}}
- async function start(){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Audio unsupported");if(!ctx){ctx=new C();gain=ctx.createGain();gain.gain.value=.48;gain.connect(ctx.destination)}await ctx.resume();if(ctx.state!=="running")throw Error("Audio blocked");next=ctx.currentTime+.05;if(!timer)timer=setInterval(schedule,100);schedule()}
- function stop(){clearInterval(timer);timer=null;voices.forEach(o=>{try{o.stop()}catch{}});voices.clear();if(ctx?.state==="running")ctx.suspend().catch(()=>{})}
- return {start,stop,dispose(){stop();if(ctx&&ctx.state!=="closed")ctx.close().catch(()=>{})}};
+const CHORDS = [
+  [48, 55, 64, 67],
+  [45, 52, 60, 64],
+  [41, 48, 57, 64],
+  [43, 50, 59, 62],
+];
+const MELODY = [
+  76, null, 74, 72, null, 67, 69, null,
+  72, null, 76, 74, null, 72, 67, null,
+  69, null, 72, 76, null, 74, 72, null,
+  71, null, 74, 67, null, 69, 72, null,
+];
+const HARMONICS = [[1, 1], [2, 0.12], [3, 0.035]];
+const BEAT_SECONDS = 0.72;
+const LOOKAHEAD_SECONDS = 0.25;
+const SCHEDULE_INTERVAL_MS = 100;
+
+export function createGardenMusic() {
+  let context;
+  let masterGain;
+  let timer;
+  let nextBeat = 0;
+  let beatIndex = 0;
+  const voices = new Set();
+
+  function playNote(midiNote, time, duration, volume) {
+    if (midiNote === null) return;
+
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(0.0001, time);
+    envelope.gain.exponentialRampToValueAtTime(volume, time + 0.025);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    envelope.connect(masterGain);
+
+    const frequency = 440 * 2 ** ((midiNote - 69) / 12);
+    for (const [multiple, level] of HARMONICS) {
+      const oscillator = context.createOscillator();
+      const harmonicGain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency * multiple;
+      harmonicGain.gain.value = level;
+      oscillator.connect(harmonicGain);
+      harmonicGain.connect(envelope);
+      voices.add(oscillator);
+
+      oscillator.onended = () => {
+        voices.delete(oscillator);
+        oscillator.disconnect();
+        harmonicGain.disconnect();
+        if (multiple === 1) envelope.disconnect();
+      };
+
+      oscillator.start(time);
+      oscillator.stop(time + duration + 0.04);
+    }
+  }
+
+  function scheduleBeat() {
+    const chord = CHORDS[Math.floor(beatIndex / 8) % CHORDS.length];
+    if (beatIndex % 8 === 0) {
+      chord.forEach((note, index) => playNote(note, nextBeat + index * 0.12, 4.5, 0.028));
+    }
+    if (beatIndex % 8 === 4) {
+      playNote(chord[1], nextBeat, 2.4, 0.022);
+    }
+    playNote(MELODY[beatIndex % MELODY.length], nextBeat, 1.9, 0.048);
+    beatIndex++;
+    nextBeat += BEAT_SECONDS;
+  }
+
+  function schedule() {
+    if (!context || context.state !== 'running') return;
+    if (nextBeat < context.currentTime - LOOKAHEAD_SECONDS) {
+      nextBeat = context.currentTime + 0.05;
+    }
+    while (nextBeat < context.currentTime + LOOKAHEAD_SECONDS) {
+      scheduleBeat();
+    }
+  }
+
+  async function start() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) throw Error('Audio unsupported');
+
+    if (!context) {
+      context = new AudioContext();
+      masterGain = context.createGain();
+      masterGain.gain.value = 0.48;
+      masterGain.connect(context.destination);
+    }
+
+    await context.resume();
+    if (context.state !== 'running') throw Error('Audio blocked');
+
+    nextBeat = context.currentTime + 0.05;
+    if (!timer) timer = setInterval(schedule, SCHEDULE_INTERVAL_MS);
+    schedule();
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    voices.forEach(oscillator => {
+      try {
+        oscillator.stop();
+      } catch {
+        // A voice may already have finished.
+      }
+    });
+    voices.clear();
+    if (context?.state === 'running') context.suspend().catch(() => {});
+  }
+
+  function dispose() {
+    stop();
+    if (context && context.state !== 'closed') context.close().catch(() => {});
+  }
+
+  return { start, stop, dispose };
 }
